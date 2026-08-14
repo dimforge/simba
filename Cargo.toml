@@ -36,5 +36,14 @@ serde = { version = "1", default-features = false, optional = true }
 rkyv = { version = "0.7", optional = true }
 libm_force = { package = "libm", version = "0.2.15", optional = true }
 
+[dev-dependencies]
+criterion = "0.8"
+wide = { version = "1.6" }
+
+[[bench]]
+name = "wide_ops"
+harness = false
+required-features = ["std"]
+
 [package.metadata.docs.rs]
 all-features = true
