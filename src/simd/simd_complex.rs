@@ -1,11 +1,11 @@
-use num::{NumAssignOps, NumOps, Zero};
+use num::{NumAssignOps, NumOps, One, Zero};
 use std::any::Any;
 use std::f64;
 use std::fmt::Debug;
 use std::ops::Neg;
 
 use crate::scalar::{ComplexField, Field, SubsetOf, SupersetOf};
-use crate::simd::{SimdRealField, SimdValue};
+use crate::simd::{SimdBool, SimdPartialOrd, SimdRealField, SimdValue};
 
 /// Lane-wise generalisation of `ComplexField` for SIMD complex fields.
 ///
@@ -67,11 +67,16 @@ SubsetOf<Self>
     fn simd_to_exp(self) -> (Self::SimdRealField, Self) {
         let m = self.clone().simd_modulus();
 
-        if !m.is_zero() {
-            (m.clone(), self.simd_unscale(m))
-        } else {
-            (Self::SimdRealField::zero(), Self::one())
-        }
+        // Lane-wise zero handling: an all-lanes `is_zero` test would send
+        // mixed zero/nonzero inputs down the division path and produce NaNs
+        // (0 / 0) on the zero lanes. Divide by a safe modulus instead, then
+        // select the identity on the zero lanes.
+        let is_zero = m.clone().simd_eq(Self::SimdRealField::zero());
+        let safe_m = is_zero
+            .clone()
+            .if_else(Self::SimdRealField::one, || m.clone());
+        let signum = self.simd_unscale(safe_m);
+        (m, Self::one().select(is_zero, signum))
     }
 
     /// The exponential part of this complex number: `self / self.modulus()`
