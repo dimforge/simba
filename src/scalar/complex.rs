@@ -1455,5 +1455,6 @@ impl<N: RealField + PartialOrd> ComplexField for num_complex::Complex<N> {
 
 #[inline]
 fn complex_from_polar<N: RealField>(r: N, theta: N) -> num_complex::Complex<N> {
-    num_complex::Complex::new(r.clone() * theta.clone().cos(), r * theta.sin())
+    let (sin, cos) = theta.sin_cos();
+    num_complex::Complex::new(r.clone() * cos, r * sin)
 }
