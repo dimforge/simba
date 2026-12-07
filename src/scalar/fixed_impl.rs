@@ -375,6 +375,11 @@ macro_rules! impl_fixed_type (
         }
 
         impl<Fract: $LeEqDim> approx::RelativeEq for $FixedI<Fract> {
+            fn default_relative_epsilon() -> Self::Epsilon {
+                use approx::AbsDiffEq;
+                Self::default_epsilon()
+            }
+
             fn default_max_relative() -> Self::Epsilon {
                 use approx::AbsDiffEq;
                 Self::default_epsilon()
